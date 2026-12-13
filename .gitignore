@@ -1,0 +1,16 @@
+# Byte-compiled / cache
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.cache/
+*.egg-info/
+.venv/
+
+# Node / Plugin build artifacts
+.pnpm-store/
+plugin/node_modules/
+dist/
+dev-vault/
+
+# OS / Editor
+.DS_Store

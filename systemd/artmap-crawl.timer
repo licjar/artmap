@@ -1,0 +1,10 @@
+[Unit]
+Description=Daily timer for ArtMap museum exhibition crawler
+
+[Timer]
+OnCalendar=*-*-* 06:30:00
+RandomizedDelaySec=15m
+Persistent=true
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,9 @@
+{
+  "id": "artmap",
+  "name": "ArtMap",
+  "version": "0.1.0",
+  "minAppVersion": "1.5.0",
+  "description": "関東圏の美術館・博物館の展覧会をチラシ一覧と地図で探せるビューア",
+  "author": "licjar",
+  "isDesktopOnly": false
+}

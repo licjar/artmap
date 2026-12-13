@@ -1,0 +1,12 @@
+[Unit]
+Description=ArtMap Kanto museum exhibition & flyer crawler
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/ghq/github.com/licjar/artmap
+# Set ARTMAP_VAULT_DIR in ~/.config/artmap.env (e.g. ARTMAP_VAULT_DIR=/home/licjar/Vault)
+EnvironmentFile=%h/.config/artmap.env
+ExecStart=/usr/bin/python3 -m crawler --prune-thumbs
+Nice=10

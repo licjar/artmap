@@ -1,0 +1,1 @@
+"""ArtMap exhibition crawler package."""

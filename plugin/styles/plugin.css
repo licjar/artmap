@@ -1,0 +1,921 @@
+/* ArtMap Obsidian Plugin Styles (Desktop + Mobile WebView) */
+
+.artmap-view-root {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  padding: 0 !important;
+  background-color: var(--background-primary);
+}
+
+.is-hidden {
+  display: none !important;
+}
+
+/* Toolbar */
+.artmap-toolbar {
+  flex-shrink: 0;
+  border-bottom: 1px solid var(--background-modifier-border);
+  background-color: var(--background-secondary);
+  padding: 8px 12px 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.artmap-toolbar-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.artmap-mode-group {
+  display: inline-flex;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 6px;
+  overflow: hidden;
+  background-color: var(--background-primary);
+}
+
+.artmap-mode-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding: 5px 10px;
+  font-size: 0.85rem;
+  font-weight: 500;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.artmap-mode-btn.is-active {
+  background-color: var(--interactive-accent);
+  color: var(--text-on-accent);
+}
+
+.artmap-btn-icon {
+  display: inline-flex;
+  align-items: center;
+}
+
+.artmap-btn-icon svg {
+  width: 15px;
+  height: 15px;
+}
+
+.artmap-search-wrap {
+  position: relative;
+  flex: 1 1 180px;
+  min-width: 150px;
+  display: flex;
+  align-items: center;
+}
+
+.artmap-search-icon {
+  position: absolute;
+  left: 8px;
+  display: inline-flex;
+  color: var(--text-faint);
+  pointer-events: none;
+}
+
+.artmap-search-icon svg {
+  width: 14px;
+  height: 14px;
+}
+
+.artmap-search-input {
+  width: 100%;
+  padding: 5px 10px 5px 28px !important;
+  font-size: 0.85rem;
+  border-radius: 6px;
+  border: 1px solid var(--background-modifier-border);
+  background-color: var(--background-primary);
+}
+
+.artmap-controls-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.artmap-select {
+  font-size: 0.82rem;
+  padding: 4px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--background-modifier-border);
+  background-color: var(--background-primary);
+  color: var(--text-normal);
+}
+
+.artmap-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border-radius: 6px;
+  border: 1px solid var(--background-modifier-border);
+  background-color: var(--background-primary);
+  color: var(--text-muted);
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.artmap-icon-btn:hover {
+  color: var(--text-normal);
+  background-color: var(--background-modifier-hover);
+}
+
+.artmap-icon-btn.is-clipped {
+  color: #f59e0b;
+  border-color: rgba(245, 158, 11, 0.45);
+}
+
+.artmap-icon-btn.has-note {
+  color: var(--interactive-accent);
+}
+
+.artmap-icon-btn svg {
+  width: 15px;
+  height: 15px;
+}
+
+/* Filter chips */
+.artmap-chips-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding-bottom: 2px;
+}
+
+.artmap-chips-row::-webkit-scrollbar {
+  display: none;
+}
+
+.artmap-chip {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  border: 1px solid var(--background-modifier-border);
+  background-color: var(--background-primary);
+  color: var(--text-muted);
+  cursor: pointer;
+  box-shadow: none !important;
+}
+
+.artmap-chip.is-active {
+  background-color: var(--interactive-accent);
+  border-color: var(--interactive-accent);
+  color: var(--text-on-accent);
+}
+
+.artmap-chip-count {
+  font-size: 0.73rem;
+  opacity: 0.85;
+  padding: 0 5px;
+  border-radius: 999px;
+  background-color: rgba(128, 128, 128, 0.16);
+}
+
+.artmap-chip.is-active .artmap-chip-count {
+  background-color: rgba(255, 255, 255, 0.22);
+}
+
+/* Main Body */
+.artmap-body-wrap {
+  flex: 1 1 auto;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.artmap-grid-scroll {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding: 14px;
+}
+
+.artmap-flyer-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(var(--artmap-card-min, 175px), 1fr));
+  gap: 14px;
+}
+
+@media (max-width: 560px) {
+  .artmap-grid-scroll {
+    padding: 10px;
+  }
+  .artmap-flyer-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+}
+
+/* Flyer Card */
+.artmap-card {
+  display: flex;
+  flex-direction: column;
+  border-radius: 8px;
+  border: 1px solid var(--background-modifier-border);
+  background-color: var(--background-secondary);
+  overflow: hidden;
+  cursor: pointer;
+  transition: transform 0.12s ease, box-shadow 0.12s ease, border-color 0.12s ease;
+}
+
+.artmap-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--interactive-accent);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.14);
+}
+
+.artmap-card.is-clipped {
+  border-color: rgba(245, 158, 11, 0.65);
+}
+
+.artmap-card-frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1.414; /* A4 portrait ratio */
+  background-color: var(--background-primary-alt);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.artmap-card-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.artmap-grid-scroll.fit-cover .artmap-card-img {
+  object-fit: cover;
+}
+
+.artmap-placeholder {
+  width: 100%;
+  height: 100%;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  gap: 8px;
+  background: linear-gradient(
+    145deg,
+    var(--background-secondary-alt),
+    var(--background-primary-alt)
+  );
+}
+
+.artmap-placeholder.is-large {
+  min-height: 360px;
+}
+
+.artmap-placeholder-venue {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  letter-spacing: 0.04em;
+}
+
+.artmap-placeholder-title {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--text-normal);
+  line-height: 1.4;
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.artmap-card-overlay-tl {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  pointer-events: none;
+}
+
+.artmap-status-badge {
+  display: inline-block;
+  padding: 2px 7px;
+  border-radius: 4px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  line-height: 1.3;
+  backdrop-filter: blur(6px);
+}
+
+.status-ongoing {
+  background-color: rgba(16, 185, 129, 0.9);
+  color: #ffffff;
+}
+
+.status-ending_soon {
+  background-color: rgba(225, 29, 72, 0.92);
+  color: #ffffff;
+}
+
+.status-upcoming {
+  background-color: rgba(37, 99, 235, 0.9);
+  color: #ffffff;
+}
+
+.status-ended,
+.status-unknown {
+  background-color: rgba(100, 116, 139, 0.88);
+  color: #ffffff;
+}
+
+.artmap-2p-badge {
+  display: inline-block;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  background-color: rgba(17, 24, 39, 0.82);
+  color: #f9fafb;
+}
+
+.artmap-card-clip-btn {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border-radius: 999px;
+  border: none !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background-color: rgba(17, 24, 39, 0.62);
+  color: #e5e7eb;
+  cursor: pointer;
+  backdrop-filter: blur(4px);
+}
+
+.artmap-card-clip-btn:hover {
+  background-color: rgba(17, 24, 39, 0.85);
+}
+
+.artmap-card-clip-btn.is-clipped {
+  background-color: #f59e0b;
+  color: #111827;
+}
+
+.artmap-card-clip-btn svg {
+  width: 14px;
+  height: 14px;
+}
+
+.artmap-card-meta {
+  padding: 8px 10px 9px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1 1 auto;
+}
+
+.artmap-card-venue-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  font-size: 0.73rem;
+}
+
+.artmap-card-venue {
+  font-weight: 600;
+  color: var(--text-accent);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.artmap-card-area {
+  color: var(--text-faint);
+  font-size: 0.68rem;
+  white-space: nowrap;
+}
+
+.artmap-card-title {
+  font-size: 0.84rem;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--text-normal);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  min-height: 2.28em;
+}
+
+.artmap-card-bottom-row {
+  margin-top: auto;
+  padding-top: 3px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+}
+
+.artmap-card-date {
+  font-size: 0.73rem;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.artmap-card-quick-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.artmap-mini-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: none !important;
+  box-shadow: none !important;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text-faint);
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.artmap-mini-btn:hover {
+  color: var(--text-normal);
+  background-color: var(--background-modifier-hover);
+}
+
+.artmap-mini-btn.has-note {
+  color: var(--interactive-accent);
+}
+
+.artmap-mini-btn svg {
+  width: 13px;
+  height: 13px;
+}
+
+/* Empty State & Footer */
+.artmap-empty-state {
+  padding: 48px 20px;
+  text-align: center;
+  color: var(--text-muted);
+}
+
+.artmap-code-hint {
+  display: inline-block;
+  margin-top: 10px;
+  padding: 8px 14px;
+  border-radius: 6px;
+  background-color: var(--background-secondary);
+  font-size: 0.82rem;
+  user-select: text;
+}
+
+.artmap-footer {
+  flex-shrink: 0;
+  padding: 4px 12px;
+  font-size: 0.74rem;
+  color: var(--text-muted);
+  border-top: 1px solid var(--background-modifier-border);
+  background-color: var(--background-secondary);
+}
+
+/* Detail Modal */
+.modal.artmap-detail-modal {
+  width: min(960px, 94vw);
+  max-width: 960px;
+  padding: 16px;
+}
+
+.artmap-modal-layout {
+  display: grid;
+  grid-template-columns: minmax(280px, 1.15fr) minmax(260px, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+@media (max-width: 720px) {
+  .artmap-modal-layout {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+}
+
+.artmap-modal-media-col {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.artmap-side-switcher {
+  display: flex;
+  gap: 6px;
+}
+
+.artmap-side-btn {
+  flex: 1;
+  font-size: 0.82rem;
+  padding: 5px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.artmap-side-btn.is-active {
+  background-color: var(--interactive-accent);
+  color: var(--text-on-accent);
+}
+
+.artmap-zoom-btn {
+  flex: 0 0 auto;
+}
+
+.artmap-modal-stage {
+  background-color: var(--background-primary-alt);
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 8px;
+  max-height: 74vh;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.artmap-modal-stage.is-zoomed {
+  overflow: auto;
+  align-items: flex-start;
+  justify-content: flex-start;
+}
+
+.artmap-modal-img {
+  max-width: 100%;
+  max-height: 72vh;
+  object-fit: contain;
+  cursor: zoom-in;
+  display: block;
+}
+
+.artmap-modal-stage.is-zoomed .artmap-modal-img {
+  max-width: none;
+  max-height: none;
+  width: 175%;
+  cursor: zoom-out;
+}
+
+.artmap-modal-info-col {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.artmap-modal-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.artmap-category-badge,
+.artmap-source-badge {
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 0.72rem;
+  background-color: var(--background-secondary-alt);
+  color: var(--text-muted);
+}
+
+.artmap-modal-title {
+  margin: 0;
+  font-size: 1.2rem;
+  line-height: 1.4;
+}
+
+.artmap-modal-subtitle {
+  font-size: 0.88rem;
+  color: var(--text-muted);
+}
+
+.artmap-modal-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background-color: var(--background-secondary);
+}
+
+.artmap-meta-row {
+  display: grid;
+  grid-template-columns: 44px 1fr;
+  gap: 8px;
+  font-size: 0.86rem;
+}
+
+.artmap-meta-label {
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.artmap-meta-sub {
+  font-size: 0.77rem;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.artmap-modal-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.artmap-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 8px 12px;
+  border-radius: 6px;
+  font-size: 0.86rem;
+  font-weight: 500;
+  border: 1px solid var(--background-modifier-border);
+  background-color: var(--background-secondary);
+  color: var(--text-normal);
+  text-decoration: none !important;
+  cursor: pointer;
+}
+
+.artmap-btn:hover {
+  background-color: var(--background-modifier-hover);
+}
+
+.artmap-btn-primary {
+  background-color: var(--interactive-accent);
+  border-color: var(--interactive-accent);
+  color: var(--text-on-accent) !important;
+}
+
+.artmap-btn-primary:hover {
+  opacity: 0.92;
+  background-color: var(--interactive-accent);
+}
+
+.artmap-btn.is-clipped {
+  border-color: #f59e0b;
+  color: #f59e0b;
+}
+
+.artmap-btn-subtle {
+  color: var(--text-muted);
+  font-size: 0.8rem;
+}
+
+/* Map Mode & Pins */
+.artmap-map-host,
+.artmap-map-wrapper {
+  flex: 1 1 auto;
+  width: 100%;
+  height: 100%;
+  position: relative;
+  overflow: hidden;
+}
+
+.artmap-map-canvas {
+  width: 100%;
+  height: 100%;
+  touch-action: pan-x pan-y pinch-zoom;
+  z-index: 1;
+}
+
+.artmap-pin-wrapper {
+  background: transparent !important;
+  border: none !important;
+}
+
+.artmap-pin {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 7px 3px 9px;
+  border-radius: 999px;
+  background-color: #1f2937;
+  color: #f9fafb;
+  border: 2px solid #ffffff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.32);
+  font-size: 0.76rem;
+  font-weight: 600;
+  white-space: nowrap;
+  transform: translate(-50%, -50%);
+  transition: transform 0.12s ease, background-color 0.12s ease;
+}
+
+.artmap-pin:hover {
+  transform: translate(-50%, -50%) scale(1.07);
+}
+
+.artmap-pin.has-ending-soon {
+  border-color: #fb7185;
+}
+
+.artmap-pin.has-clipped {
+  background-color: #b45309;
+  border-color: #fde68a;
+}
+
+.artmap-pin.is-selected {
+  background-color: var(--interactive-accent);
+  border-color: #ffffff;
+  transform: translate(-50%, -50%) scale(1.12);
+}
+
+.artmap-pin-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background-color: rgba(255, 255, 255, 0.22);
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+/* Map Bottom Venue Drawer */
+.artmap-map-drawer {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 12px;
+  max-height: 46%;
+  z-index: 800;
+  border-radius: 12px;
+  border: 1px solid var(--background-modifier-border);
+  background-color: var(--background-primary);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.28);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+@media (max-width: 560px) {
+  .artmap-map-drawer {
+    left: 6px;
+    right: 6px;
+    bottom: 6px;
+    max-height: 54%;
+  }
+}
+
+.artmap-drawer-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--background-modifier-border);
+  background-color: var(--background-secondary);
+}
+
+.artmap-drawer-venue-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.artmap-drawer-venue-name {
+  font-weight: 700;
+  font-size: 0.92rem;
+}
+
+.artmap-drawer-venue-count {
+  font-size: 0.75rem;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background-color: var(--interactive-accent);
+  color: var(--text-on-accent);
+}
+
+.artmap-drawer-venue-addr {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.artmap-drawer-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.artmap-drawer-cards {
+  display: flex;
+  gap: 10px;
+  padding: 10px 12px;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.artmap-drawer-card {
+  flex: 0 0 270px;
+  display: flex;
+  gap: 10px;
+  padding: 8px;
+  border-radius: 8px;
+  border: 1px solid var(--background-modifier-border);
+  background-color: var(--background-secondary);
+  cursor: pointer;
+}
+
+.artmap-drawer-card:hover {
+  border-color: var(--interactive-accent);
+}
+
+.artmap-drawer-thumb {
+  flex: 0 0 68px;
+  width: 68px;
+  aspect-ratio: 1 / 1.414;
+  border-radius: 4px;
+  overflow: hidden;
+  background-color: var(--background-primary-alt);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.artmap-drawer-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.artmap-placeholder-mini {
+  font-size: 0.68rem;
+  color: var(--text-muted);
+  text-align: center;
+  padding: 4px;
+}
+
+.artmap-drawer-card-body {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.artmap-drawer-badges {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+
+.artmap-drawer-card-title {
+  font-size: 0.82rem;
+  font-weight: 600;
+  line-height: 1.3;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.artmap-drawer-card-date {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+.artmap-drawer-card-actions {
+  margin-top: auto;
+  display: flex;
+  gap: 5px;
+}
