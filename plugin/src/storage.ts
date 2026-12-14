@@ -44,6 +44,33 @@ export class ArtMapStorage {
     return normalizePath(`${this.dataDir}/user_state.json`);
   }
 
+  get localPmtilesPath(): string {
+    return normalizePath(`${this.dataDir}/kanto.pmtiles`);
+  }
+
+  async hasLocalPmtiles(): Promise<boolean> {
+    return this.app.vault.adapter.exists(this.localPmtilesPath);
+  }
+
+  /**
+   * Return absolute filesystem path on Desktop (FileSystemAdapter) for zero-RAM pread(),
+   * or null on Mobile (CapacitorAdapter) where readBinary() is used instead.
+   */
+  getDesktopAbsolutePmtilesPath(): string | null {
+    const adapter = this.app.vault.adapter as unknown as {
+      getBasePath?: () => string;
+    };
+    if (typeof adapter.getBasePath === "function") {
+      const base = adapter.getBasePath().replace(/\/+$/, "");
+      return `${base}/${this.localPmtilesPath}`;
+    }
+    return null;
+  }
+
+  async readLocalPmtilesBinary(): Promise<ArrayBuffer> {
+    return this.app.vault.adapter.readBinary(this.localPmtilesPath);
+  }
+
   getThumbUrl(relPath: string | null): string | null {
     if (!relPath) return null;
     const fullPath = normalizePath(`${this.dataDir}/${relPath}`);

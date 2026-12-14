@@ -74,7 +74,12 @@ export type ScheduleStatus =
   | "ended"
   | "unknown";
 
-export type MapTileStyle = "carto-voyager" | "carto-light" | "osm";
+export type MapTileStyle =
+  | "local-auto"
+  | "local-light"
+  | "local-dark"
+  | "local-grayscale"
+  | "osm";
 
 export interface ArtMapSettings {
   dataDir: string;
@@ -88,7 +93,7 @@ export interface ArtMapSettings {
 export const DEFAULT_SETTINGS: ArtMapSettings = {
   dataDir: ".artmap",
   notesDir: "Exhibitions",
-  mapTileStyle: "carto-voyager",
+  mapTileStyle: "local-auto",
   imageFit: "contain",
   cardMinWidth: 175,
   endingSoonDays: 14,

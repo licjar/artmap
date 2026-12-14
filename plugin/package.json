@@ -8,7 +8,9 @@
     "dev": "node esbuild.config.mjs"
   },
   "dependencies": {
-    "leaflet": "^1.9.4"
+    "leaflet": "^1.9.4",
+    "pmtiles": "^3.2.1",
+    "protomaps-leaflet": "^5.1.0"
   },
   "devDependencies": {
     "@types/leaflet": "^1.9.12",

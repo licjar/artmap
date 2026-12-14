@@ -8,6 +8,7 @@
     "allowJs": true,
     "noImplicitAny": true,
     "strictNullChecks": true,
+    "skipLibCheck": true,
     "moduleResolution": "bundler",
     "importHelpers": false,
     "isolatedModules": true,

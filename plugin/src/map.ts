@@ -1,4 +1,6 @@
 import * as L from "leaflet";
+import { PMTiles, RangeResponse, Source } from "pmtiles";
+import { leafletLayer } from "protomaps-leaflet";
 import { setIcon } from "obsidian";
 import { computeSchedule, formatShortDateRange, getLocalTodayIso } from "./filters";
 import { ArtMapStorage } from "./storage";
@@ -9,38 +11,99 @@ import {
   VenueInfo,
 } from "./types";
 
+// protomaps-leaflet references global `L` (L.GridLayer / L.DomUtil) inside its GridLayer subclass
+(globalThis as unknown as { L: typeof L }).L = L;
+
 export interface MapCallbacks {
   onSelectExhibition: (ex: ExhibitionRecord) => void;
   onToggleClip: (exId: string) => Promise<void>;
   onOpenNote: (ex: ExhibitionRecord, venue: VenueInfo) => Promise<void>;
 }
 
-const TILE_CONFIGS: Record<MapTileStyle, { url: string; attribution: string; subdomains?: string }> = {
-  "carto-voyager": {
-    url: "https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png",
-    subdomains: "abcd",
-    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OSM</a> &copy; CARTO',
-  },
-  "carto-light": {
-    url: "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png",
-    subdomains: "abcd",
-    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OSM</a> &copy; CARTO',
-  },
-  osm: {
-    url: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
-  },
-};
+/**
+ * Desktop random-access file source using Node `fs.promises.open` (`pread` semantics, 0 MB heap overhead).
+ */
+class DesktopFileSource implements Source {
+  private handlePromise: Promise<any> | null = null;
 
-// Default center: Central Tokyo (Imperial Palace / Marunouchi) showing Ueno, Roppongi, Shibuya
+  constructor(private absPath: string, private fsp: any) {}
+
+  getKey(): string {
+    return `file://${this.absPath}`;
+  }
+
+  private getHandle(): Promise<any> {
+    if (!this.handlePromise) {
+      const p: Promise<any> = this.fsp.open(this.absPath, "r");
+      this.handlePromise = p;
+      return p;
+    }
+    return this.handlePromise;
+  }
+
+  async getBytes(offset: number, length: number): Promise<RangeResponse> {
+    const handle = await this.getHandle();
+    const buf = new Uint8Array(length);
+    const { bytesRead } = await handle.read(buf, 0, length, offset);
+    return {
+      data: buf.buffer.slice(buf.byteOffset, buf.byteOffset + bytesRead),
+    };
+  }
+
+  async close(): Promise<void> {
+    if (this.handlePromise) {
+      const pending = this.handlePromise;
+      this.handlePromise = null;
+      try {
+        const h = await pending;
+        await h.close();
+      } catch {
+        // ignore close errors
+      }
+    }
+  }
+}
+
+/**
+ * Cross-platform in-memory ArrayBuffer source for Mobile Capacitor WebViews (100% offline, no HTTP Range needed).
+ */
+class MemoryBufferSource implements Source {
+  constructor(private key: string, private buffer: ArrayBuffer) {}
+
+  getKey(): string {
+    return this.key;
+  }
+
+  async getBytes(offset: number, length: number): Promise<RangeResponse> {
+    return {
+      data: this.buffer.slice(offset, offset + length),
+    };
+  }
+}
+
+// Default center: Central Tokyo showing Ueno, Roppongi, Marunouchi, Shibuya
 const DEFAULT_CENTER: L.LatLngTuple = [35.6812, 139.7528];
 const DEFAULT_ZOOM = 12;
 
+function resolveProtomapsFlavor(style: MapTileStyle): string {
+  if (style === "local-light") return "light";
+  if (style === "local-dark") return "dark";
+  if (style === "local-grayscale") return "grayscale";
+  return document.body.classList.contains("theme-dark") ? "dark" : "light";
+}
+
 export class ArtMapLeafletController {
   private map: L.Map | null = null;
-  private tileLayer: L.TileLayer | null = null;
+  private baseLayer: L.Layer | null = null;
   private markersLayer: L.LayerGroup | null = null;
   private resizeObserver: ResizeObserver | null = null;
+
+  private pmtilesInstance: PMTiles | null = null;
+  private pmtilesMaxZoom: number = 13;
+  private pmtilesPathKey: string = "";
+  private desktopFileSource: DesktopFileSource | null = null;
+  private activeLayerKey: string = "";
+  private baseLayerGeneration = 0;
 
   private mapCanvasEl: HTMLElement | null = null;
   private drawerEl: HTMLElement | null = null;
@@ -48,7 +111,6 @@ export class ArtMapLeafletController {
   private selectedVenueId: string | null = null;
   private currentExhibitions: ExhibitionRecord[] = [];
   private venuesById: Map<string, VenueInfo> = new Map();
-  private currentTileStyle: MapTileStyle = "carto-voyager";
 
   constructor(
     private rootEl: HTMLElement,
@@ -70,12 +132,13 @@ export class ArtMapLeafletController {
     this.map = L.map(this.mapCanvasEl, {
       center: DEFAULT_CENTER,
       zoom: DEFAULT_ZOOM,
+      maxZoom: 18,
       zoomControl: true,
       attributionControl: true,
     });
 
-    this.setTileStyle(tileStyle);
     this.markersLayer = L.layerGroup().addTo(this.map);
+    void this.applyBaseLayer(tileStyle);
 
     this.map.on("click", () => {
       if (this.selectedVenueId) {
@@ -97,19 +160,99 @@ export class ArtMapLeafletController {
     }, 60);
   }
 
-  setTileStyle(style: MapTileStyle): void {
-    if (!this.map) return;
-    if (this.tileLayer && this.currentTileStyle === style) return;
-    this.currentTileStyle = style;
-    if (this.tileLayer) {
-      this.tileLayer.remove();
+  private async ensurePmtiles(): Promise<PMTiles | null> {
+    const vaultRelPath = this.storage.localPmtilesPath;
+    if (this.pmtilesInstance && this.pmtilesPathKey === vaultRelPath) {
+      return this.pmtilesInstance;
     }
-    const cfg = TILE_CONFIGS[style] ?? TILE_CONFIGS["carto-voyager"];
-    this.tileLayer = L.tileLayer(cfg.url, {
-      attribution: cfg.attribution,
-      subdomains: cfg.subdomains ?? "abc",
+
+    if (!(await this.storage.hasLocalPmtiles())) {
+      return null;
+    }
+
+    await this.desktopFileSource?.close();
+    this.desktopFileSource = null;
+
+    const absPath = this.storage.getDesktopAbsolutePmtilesPath();
+    const dynReq = (window as unknown as { require?: (id: string) => any }).require;
+    let source: Source;
+
+    if (absPath && typeof dynReq === "function") {
+      const fsp = dynReq("fs")?.promises;
+      if (fsp && typeof fsp.open === "function") {
+        this.desktopFileSource = new DesktopFileSource(absPath, fsp);
+        source = this.desktopFileSource;
+      } else {
+        const bin = await this.storage.readLocalPmtilesBinary();
+        source = new MemoryBufferSource(vaultRelPath, bin);
+      }
+    } else {
+      const bin = await this.storage.readLocalPmtilesBinary();
+      source = new MemoryBufferSource(vaultRelPath, bin);
+    }
+
+    const pmtiles = new PMTiles(source);
+    const header = await pmtiles.getHeader();
+    this.pmtilesInstance = pmtiles;
+    this.pmtilesMaxZoom = header.maxZoom || 13;
+    this.pmtilesPathKey = vaultRelPath;
+    return pmtiles;
+  }
+
+  async applyBaseLayer(style: MapTileStyle): Promise<void> {
+    if (!this.map) return;
+
+    const gen = ++this.baseLayerGeneration;
+    const wantsLocal = style !== "osm";
+    let pmtiles: PMTiles | null = null;
+
+    if (wantsLocal) {
+      try {
+        pmtiles = await this.ensurePmtiles();
+      } catch (err) {
+        console.warn("[ArtMap] Failed to load local kanto.pmtiles, falling back to OSM:", err);
+        pmtiles = null;
+      }
+    }
+
+    if (gen !== this.baseLayerGeneration || !this.map) return;
+
+    if (pmtiles && wantsLocal) {
+      const flavor = resolveProtomapsFlavor(style);
+      const nextKey = `pmtiles:${this.pmtilesPathKey}:${flavor}:${this.pmtilesMaxZoom}`;
+      if (this.baseLayer && this.activeLayerKey === nextKey) return;
+
+      if (this.baseLayer) {
+        this.baseLayer.remove();
+      }
+      const vectorLayer = leafletLayer({
+        url: pmtiles,
+        flavor,
+        lang: "ja",
+        maxDataZoom: this.pmtilesMaxZoom,
+        maxZoom: 18,
+        attribution:
+          '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> (Offline PMTiles)',
+      }) as unknown as L.Layer;
+
+      vectorLayer.addTo(this.map);
+      this.baseLayer = vectorLayer;
+      this.activeLayerKey = nextKey;
+      return;
+    }
+
+    // Fallback: Direct OpenStreetMap raster tiles (no API key required)
+    const nextKey = "osm-online";
+    if (this.baseLayer && this.activeLayerKey === nextKey) return;
+
+    if (this.baseLayer) {
+      this.baseLayer.remove();
+    }
+    this.baseLayer = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
       maxZoom: 19,
     }).addTo(this.map);
+    this.activeLayerKey = nextKey;
   }
 
   invalidateSize(): void {
@@ -126,7 +269,7 @@ export class ArtMapLeafletController {
     if (!this.map) {
       this.mount(tileStyle);
     } else {
-      this.setTileStyle(tileStyle);
+      void this.applyBaseLayer(tileStyle);
     }
     this.renderMarkers();
     this.renderDrawer();
@@ -364,7 +507,10 @@ export class ArtMapLeafletController {
       this.map.remove();
       this.map = null;
     }
-    this.tileLayer = null;
+    void this.desktopFileSource?.close();
+    this.desktopFileSource = null;
+    this.pmtilesInstance = null;
+    this.baseLayer = null;
     this.markersLayer = null;
   }
 }

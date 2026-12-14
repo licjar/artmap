@@ -89,13 +89,17 @@ export class ArtMapSettingTab extends PluginSettingTab {
       );
 
     new Setting(containerEl)
-      .setName("地図タイルスタイル")
-      .setDesc("地図モードで使用するベースマップ（いずれも API キー不要）。")
+      .setName("地図データソース・配色")
+      .setDesc(
+        "Vault 内 .artmap/kanto.pmtiles が存在する場合は完全オフラインのベクタ地図を描画します（未配置時は OpenStreetMap 標準タイルへ自動フォールバック）。"
+      )
       .addDropdown((dd) =>
         dd
-          .addOption("carto-voyager", "CARTO Voyager（視認性重視・推奨）")
-          .addOption("carto-light", "CARTO Positron（淡色シンプル）")
-          .addOption("osm", "OpenStreetMap 標準")
+          .addOption("local-auto", "ローカル OSM ベクタ地図（Obsidian テーマ自動追従・推奨）")
+          .addOption("local-light", "ローカル OSM ベクタ地図（ライト固定）")
+          .addOption("local-dark", "ローカル OSM ベクタ地図（ダーク固定）")
+          .addOption("local-grayscale", "ローカル OSM ベクタ地図（グレースケール）")
+          .addOption("osm", "OpenStreetMap オンライン標準タイル")
           .setValue(this.plugin.settings.mapTileStyle)
           .onChange(async (val) => {
             this.plugin.settings.mapTileStyle = val as MapTileStyle;

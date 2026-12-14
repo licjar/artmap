@@ -6,8 +6,11 @@ import logging
 from pathlib import Path
 import re
 from urllib.parse import unquote, urlparse
+import warnings
 
-from bs4 import BeautifulSoup, Tag
+from bs4 import BeautifulSoup, Tag, XMLParsedAsHTMLWarning
+
+warnings.filterwarnings("ignore", category=XMLParsedAsHTMLWarning)
 
 from crawler.dates import parse_date_range
 from crawler.http_client import HttpClient, abs_url

@@ -47,6 +47,14 @@ export default class ArtMapPlugin extends Plugin {
     });
 
     this.addSettingTab(new ArtMapSettingTab(this.app, this));
+
+    this.registerEvent(
+      this.app.workspace.on("css-change", () => {
+        if (this.settings.mapTileStyle === "local-auto") {
+          this.refreshOpenViews();
+        }
+      })
+    );
   }
 
   onunload(): void {}
@@ -78,7 +86,19 @@ export default class ArtMapPlugin extends Plugin {
   }
 
   async loadSettings(): Promise<void> {
-    this.settings = Object.assign({}, DEFAULT_SETTINGS, await this.loadData());
+    const raw = await this.loadData();
+    this.settings = Object.assign({}, DEFAULT_SETTINGS, raw);
+    // Migrate deprecated CARTO tile options (which now require an API key under non-HTTP Referer)
+    const validStyles = new Set([
+      "local-auto",
+      "local-light",
+      "local-dark",
+      "local-grayscale",
+      "osm",
+    ]);
+    if (!validStyles.has(this.settings.mapTileStyle)) {
+      this.settings.mapTileStyle = "local-auto";
+    }
   }
 
   async saveSettings(): Promise<void> {
